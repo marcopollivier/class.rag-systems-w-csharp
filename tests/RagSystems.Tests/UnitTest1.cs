@@ -1,4 +1,4 @@
-namespace RagSystems.Tests;
+﻿namespace RagSystems.Tests;
 
 public class UnitTest1
 {
