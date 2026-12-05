@@ -18,6 +18,8 @@ trim_trailing_whitespace = false
 end_of_line = crlf
 
 [*.cs]
+# Match what `dotnet new` templates generate, so fresh projects pass `dotnet format`
+charset = utf-8-bom
 csharp_style_namespace_declarations = file_scoped:warning
 csharp_style_var_when_type_is_apparent = true:suggestion
 csharp_style_var_for_built_in_types = true:suggestion

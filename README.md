@@ -5,7 +5,7 @@ Projeto base de utilização de RAG com C#.Net
 
 Repositório base da aula de **Sistemas RAG (Retrieval-Augmented Generation) com C#/.NET**. Ao longo da aula vamos construir, passo a passo, um fluxo RAG completo.
 
-> O código será adicionado nas próximas etapas. Por enquanto, este repositório contém apenas a configuração do ambiente e dos agentes de IA.
+> Por enquanto o repositório contém a configuração do ambiente, dos agentes de IA e a solução base (console + testes). O código de RAG será adicionado nas próximas etapas.
 
 ## Pré-requisitos
 
@@ -33,7 +33,13 @@ dotnet --version   # 10.0.x
 
 ### Sem mise
 
-Instale o **.NET 10 SDK** pelo instalador oficial: <https://dotnet.microsoft.com/download/dotnet/10.0>. Depois confira com `dotnet --version`.
+Instale o **.NET 10 SDK** pelo instalador oficial: <https://dotnet.microsoft.com/download/dotnet/10.0>. Depois confira se o SDK aparece:
+
+```bash
+dotnet --list-sdks
+```
+
+Deve aparecer algo como `10.0.1xx [/usr/local/share/dotnet/sdk]`. Se o terminal disser que o comando não existe, abra uma aba nova ou veja se `/usr/local/share/dotnet` está no `PATH`.
 
 ### IDE
 
@@ -42,6 +48,58 @@ Qualquer uma das opções:
 - [JetBrains Rider](https://www.jetbrains.com/rider/)
 - [VS Code](https://code.visualstudio.com/) + extensão [C# Dev Kit](https://marketplace.visualstudio.com/items?itemName=ms-dotnettools.csdevkit)
 - Visual Studio 2026 (Windows)
+
+## Como o projeto foi criado
+
+A solução base foi criada só com a CLI do .NET. Os passos abaixo reproduzem o projeto do zero, e servem de referência para criar os seus.
+
+### 1. Pasta, git e solution
+
+```bash
+mkdir class.rag-systems-w-csharp && cd class.rag-systems-w-csharp
+git init
+dotnet new gitignore
+dotnet new sln -n RagSystems
+```
+
+No SDK 10 a solution é criada no formato novo `.slnx`, um XML curto e bem mais legível que o `.sln` antigo. Ela só agrupa projetos. Com um projeto só ela não é obrigatória, mas vale ter desde o começo.
+
+### 2. Projeto da aplicação
+
+```bash
+dotnet new console -n RagSystems.App -o src/RagSystems.App
+dotnet sln add src/RagSystems.App
+```
+
+Troque `console` pelo template que você precisa: `webapi` para uma API HTTP, `worker` para um serviço em background, `classlib` para uma biblioteca. O `dotnet new list` mostra todos.
+
+### 3. Rodar
+
+```bash
+dotnet run --project src/RagSystems.App
+```
+
+Enquanto estiver desenvolvendo, use `dotnet watch --project src/RagSystems.App`. Ele recompila e reinicia o programa sempre que você salva um arquivo.
+
+### 4. Projeto de testes
+
+```bash
+dotnet new xunit -n RagSystems.Tests -o tests/RagSystems.Tests
+dotnet sln add tests/RagSystems.Tests
+dotnet add tests/RagSystems.Tests reference src/RagSystems.App
+dotnet test
+```
+
+### Resultado
+
+```text
+.
+├── RagSystems.slnx
+├── src/
+│   └── RagSystems.App/        # aplicação (console)
+└── tests/
+    └── RagSystems.Tests/      # testes (xUnit)
+```
 
 ## Agentes de IA
 
