@@ -2,4 +2,7 @@
   <Folder Name="/src/">
     <Project Path="src/RagSystems.App/RagSystems.App.csproj" />
   </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/RagSystems.Tests/RagSystems.Tests.csproj" />
+  </Folder>
 </Solution>
