@@ -22,10 +22,23 @@ Clareza vale mais do que esperteza.
   Não instale runtimes globalmente por fora.
 - Containers: docker ou podman — verifique qual existe na máquina antes de assumir.
 - Nullable habilitado e async até o fim (sem `.Result`/`.Wait()`).
+- Solution `RagSystems.slnx`: app em `src/RagSystems.App`, testes (xUnit) em `tests/RagSystems.Tests`.
+- Dependências de RAG com versão fixada no `.csproj`: `Microsoft.Extensions.AI`, `OllamaSharp`,
+  `Qdrant.Client`. Ao adicionar pacotes, use sempre `--version`.
+
+## Serviços locais
+
+| Serviço | Endereço | Como sobe |
+| --- | --- | --- |
+| Qdrant 1.20.3 | REST/dashboard `localhost:6333`, gRPC `localhost:6334` | `docker compose up -d` |
+| Ollama | `localhost:11434` | app nativo (não usar container no macOS: sem GPU) |
+
+- Modelo de embedding: `embeddinggemma:300m` — vetores de **768** dimensões, contexto de 2048 tokens.
+- Versões de servidor, imagem e modelo são fixadas de propósito (nada de `latest`): client e
+  servidor do Qdrant precisam casar, e trocar o modelo de embedding invalida coleções já indexadas.
+- Detalhes em [`docs/ambiente.md`](docs/ambiente.md) e [`docs/construindo-o-projeto.md`](docs/construindo-o-projeto.md).
 
 ## Comandos
-
-Ainda não há solução (`.sln`/`.slnx`) — os comandos abaixo valem assim que houver:
 
 ```bash
 dotnet build
