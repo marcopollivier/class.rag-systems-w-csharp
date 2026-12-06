@@ -1,0 +1,176 @@
+# Ambiente
+
+Tudo o que precisa estar instalado e rodando na sua máquina antes de escrever a primeira linha de RAG.
+
+| Peça | Versão | Para quê | Onde roda |
+| --- | --- | --- | --- |
+| .NET SDK | 10 (LTS) | compilar e rodar a aplicação | via `mise` (ou instalador oficial) |
+| Qdrant | 1.20.3 | banco vetorial: guarda os embeddings e faz a busca por similaridade | container (Docker/Podman) |
+| Ollama | 0.40.x | servidor de modelos de IA locais | app nativo |
+| `embeddinggemma:300m` | — | modelo que transforma texto em vetor | dentro do Ollama |
+
+> **Espaço em disco:** reserve pelo menos ~10 GB livres. O modelo de embedding ocupa ~620 MB, a imagem do Qdrant algumas centenas de MB, e o modelo de chat (próximas etapas) de 2 a 5 GB. Com o disco quase cheio o download falha ou o sistema fica instável — se precisar abrir espaço, `docker builder prune` e caches de gerenciadores de pacotes (`yarn cache clean`, `npm cache clean --force`) costumam liberar vários GB sem risco.
+
+## 1. .NET 10
+
+### Com mise (recomendado)
+
+[mise](https://mise.jdx.dev) instala e isola a versão certa do SDK para este projeto, sem mexer no resto da sua máquina.
+
+```bash
+# 1. Instale o mise (macOS/Linux; veja https://mise.jdx.dev/getting-started.html para Windows)
+curl https://mise.run | sh
+
+# 2. Na raiz do repositório, instale o SDK definido em mise.toml
+mise trust
+mise install
+
+# 3. Confira
+dotnet --version   # 10.0.x
+```
+
+### Sem mise
+
+Instale o **.NET 10 SDK** pelo instalador oficial: <https://dotnet.microsoft.com/download/dotnet/10.0>. Depois confira se o SDK aparece:
+
+```bash
+dotnet --list-sdks
+```
+
+Deve aparecer algo como `10.0.1xx [/usr/local/share/dotnet/sdk]`. Se o terminal disser que o comando não existe, abra uma aba nova ou veja se `/usr/local/share/dotnet` está no `PATH`.
+
+### IDE
+
+Qualquer uma das opções:
+
+- [JetBrains Rider](https://www.jetbrains.com/rider/)
+- [VS Code](https://code.visualstudio.com/) + extensão [C# Dev Kit](https://marketplace.visualstudio.com/items?itemName=ms-dotnettools.csdevkit) — ao abrir o repositório, o VS Code sugere as extensões recomendadas em `.vscode/extensions.json`
+- Visual Studio 2026 (Windows)
+
+## 2. Qdrant (banco vetorial)
+
+O [Qdrant](https://qdrant.tech) guarda cada pedaço de documento junto com o seu vetor e, dada uma pergunta (também transformada em vetor), devolve os pedaços mais parecidos. Ele roda em container, definido no [`docker-compose.yml`](../docker-compose.yml) da raiz:
+
+```yaml
+name: rag-systems
+
+services:
+  qdrant:
+    # Pinned to match Qdrant.Client 1.20.x — client and server should share major.minor
+    image: qdrant/qdrant:v1.20.3
+    ports:
+      - "6333:6333" # REST API + dashboard
+      - "6334:6334" # gRPC (used by Qdrant.Client)
+    volumes:
+      - qdrant_data:/qdrant/storage
+
+volumes:
+  qdrant_data:
+```
+
+Alguns detalhes que importam:
+
+- **Versão fixada, não `latest`.** No Qdrant a versão do client acompanha a do servidor (`Qdrant.Client` 1.20.x ↔ servidor 1.20.x). Com `latest`, quem rodar o projeto daqui a alguns meses recebe outro servidor e o client passa a avisar incompatibilidade.
+- **Duas portas.** `6333` é a API REST e o dashboard; `6334` é o gRPC, que é o protocolo usado pelo `Qdrant.Client` no C#.
+- **`name: rag-systems`** dá nome ao projeto Compose. Sem ele, o Docker usa o nome da pasta e os recursos viram `classrag-systems-w-csharp-...`.
+- **Volume nomeado.** Os dados sobrevivem a `docker compose down`; só `docker compose down -v` apaga tudo.
+
+Suba e confira:
+
+```bash
+docker compose up -d
+
+curl http://localhost:6333/          # {"title":"qdrant - vector search engine","version":"1.20.3",...}
+curl http://localhost:6333/readyz    # all shards are ready
+```
+
+O dashboard fica em <http://localhost:6333/dashboard> — útil para ver as coleções e os pontos que a aplicação gravar.
+
+> Se o `docker compose` falhar com `failed to connect to the docker API ... docker.sock`, o Docker não está rodando. Abra o Docker Desktop (`open -a Docker` no macOS) e tente de novo.
+
+## 3. Ollama (modelos locais)
+
+### Como funciona
+
+O [Ollama](https://ollama.com) é um **servidor local de modelos**: ele baixa modelos com `ollama pull`, guarda em `~/.ollama/models`, carrega na memória quando são usados e expõe uma API HTTP em `http://localhost:11434`.
+
+A aplicação C# **não roda o modelo**: ela faz requisições HTTP para esse servidor através do pacote `OllamaSharp`, do mesmo jeito que faria com uma API na nuvem — só que tudo local, sem custo e sem mandar dados para fora.
+
+No RAG usamos **dois modelos com papéis diferentes**:
+
+- **Embedding** (`embeddinggemma`) — transforma texto em vetor. É o que vai para o Qdrant e o que a busca compara.
+- **Chat** (próximas etapas) — recebe a pergunta + os trechos encontrados na busca e escreve a resposta.
+
+### Por que app nativo e não container
+
+Em container no macOS, o Ollama não tem acesso à GPU do Apple Silicon (Metal) e fica muito mais lento. Por isso ele **não** está no `docker-compose.yml`: instale o app nativo.
+
+### Instalação
+
+| Sistema | Como instalar |
+| --- | --- |
+| macOS | `brew install --cask ollama-app` (ou o instalador em <https://ollama.com/download>) |
+| Windows | instalador em <https://ollama.com/download> |
+| Linux | `curl -fsSL https://ollama.com/install.sh \| sh` |
+
+No macOS, abra o app (`open -a Ollama`): aparece um ícone de lhama na barra de menu e o servidor passa a subir sozinho no login. Confira:
+
+```bash
+ollama --version
+curl http://localhost:11434    # Ollama is running
+```
+
+### Modelo de embedding
+
+```bash
+ollama pull embeddinggemma:300m
+ollama show embeddinggemma:300m
+```
+
+Usamos a tag `:300m` em vez de `latest` pelo mesmo motivo do Qdrant: se o modelo mudar, os vetores mudam e as coleções já indexadas deixam de ser comparáveis com as novas perguntas.
+
+O que o `ollama show` revela e por que importa:
+
+| Campo | Valor | Impacto no projeto |
+| --- | --- | --- |
+| `parameters` | ~300M | modelo pequeno (~620 MB): embedding não precisa "escrever", só representar o texto |
+| `embedding length` | **768** | tamanho do vetor — a coleção no Qdrant precisa ser criada com esse mesmo tamanho |
+| `context length` | **2048** tokens | máximo de texto lido de uma vez — cada chunk precisa caber nisso |
+| `Capabilities` | `embedding` | só gera vetores, não conversa |
+
+### Vendo um embedding na prática
+
+Antes de chegar ao C#, dá para chamar a API do Ollama direto:
+
+```bash
+curl http://localhost:11434/api/embed -d '{
+  "model": "embeddinggemma:300m",
+  "input": [
+    "O Qdrant armazena vetores.",
+    "Bancos vetoriais guardam embeddings.",
+    "Receita de bolo de cenoura."
+  ]
+}'
+```
+
+A resposta traz um vetor de 768 números para cada frase. Comparando os vetores com **similaridade de cosseno** — a mesma métrica que o Qdrant usa na busca:
+
+| Comparação | Similaridade |
+| --- | --- |
+| "O Qdrant armazena vetores." ↔ "Bancos vetoriais guardam embeddings." | **~0.54** |
+| "O Qdrant armazena vetores." ↔ "Receita de bolo de cenoura." | **~0.21** |
+
+As duas primeiras frases não têm nenhuma palavra em comum e mesmo assim ficaram muito mais próximas: o embedding captura **significado**, não palavras. É isso que torna a busca do RAG melhor que uma busca por palavra-chave.
+
+> A primeira chamada demora ~1 s porque o Ollama carrega o modelo na memória; as seguintes levam milissegundos. Depois de alguns minutos ocioso, o modelo é descarregado.
+
+## Checklist
+
+Com tudo no ar, estes comandos devem responder:
+
+```bash
+dotnet --version                       # 10.0.x
+curl http://localhost:6333/readyz      # all shards are ready
+curl http://localhost:11434            # Ollama is running
+ollama list                            # embeddinggemma:300m
+```
