@@ -3,103 +3,44 @@ Projeto base de utilização de RAG com C#.Net
 
 ## Sobre
 
-Repositório base da aula de **Sistemas RAG (Retrieval-Augmented Generation) com C#/.NET**. Ao longo da aula vamos construir, passo a passo, um fluxo RAG completo.
+Repositório base da aula de **Sistemas RAG (Retrieval-Augmented Generation) com C#/.NET**. Ao longo da aula vamos construir, passo a passo, um fluxo RAG completo, rodando 100% local: modelos de IA no [Ollama](https://ollama.com) e banco vetorial no [Qdrant](https://qdrant.tech).
 
-> Por enquanto o repositório contém a configuração do ambiente, dos agentes de IA e a solução base (console + testes). O código de RAG será adicionado nas próximas etapas.
+> Por enquanto o repositório contém a configuração do ambiente, dos agentes de IA e a solução base (console + testes) com as dependências de RAG. O código de RAG será adicionado nas próximas etapas.
 
 ## Pré-requisitos
 
 - **.NET 10 (LTS)** — versão fixada em [`global.json`](global.json) (aceita qualquer `10.0.x` mais recente).
 - **git**
-- **Docker** ou **Podman** — será usado nas próximas etapas.
+- **Docker** ou **Podman** — para rodar o Qdrant.
+- **Ollama** — para rodar os modelos de IA localmente.
+- **~10 GB livres em disco** — modelos e imagens de container.
 
-## Ambiente
-
-### Com mise (recomendado)
-
-[mise](https://mise.jdx.dev) instala e isola a versão certa do SDK para este projeto, sem mexer no resto da sua máquina.
+## Início rápido
 
 ```bash
-# 1. Instale o mise (macOS/Linux; veja https://mise.jdx.dev/getting-started.html para Windows)
-curl https://mise.run | sh
+# SDK .NET (via mise)
+mise trust && mise install
 
-# 2. Na raiz do repositório, instale o SDK definido em mise.toml
-mise trust
-mise install
+# Qdrant
+docker compose up -d
 
-# 3. Confira
-dotnet --version   # 10.0.x
-```
+# Modelo de embedding (com o Ollama instalado e rodando)
+ollama pull embeddinggemma:300m
 
-### Sem mise
-
-Instale o **.NET 10 SDK** pelo instalador oficial: <https://dotnet.microsoft.com/download/dotnet/10.0>. Depois confira se o SDK aparece:
-
-```bash
-dotnet --list-sdks
-```
-
-Deve aparecer algo como `10.0.1xx [/usr/local/share/dotnet/sdk]`. Se o terminal disser que o comando não existe, abra uma aba nova ou veja se `/usr/local/share/dotnet` está no `PATH`.
-
-### IDE
-
-Qualquer uma das opções:
-
-- [JetBrains Rider](https://www.jetbrains.com/rider/)
-- [VS Code](https://code.visualstudio.com/) + extensão [C# Dev Kit](https://marketplace.visualstudio.com/items?itemName=ms-dotnettools.csdevkit)
-- Visual Studio 2026 (Windows)
-
-## Como o projeto foi criado
-
-A solução base foi criada só com a CLI do .NET. Os passos abaixo reproduzem o projeto do zero, e servem de referência para criar os seus.
-
-### 1. Pasta, git e solution
-
-```bash
-mkdir class.rag-systems-w-csharp && cd class.rag-systems-w-csharp
-git init
-dotnet new gitignore
-dotnet new sln -n RagSystems
-```
-
-No SDK 10 a solution é criada no formato novo `.slnx`, um XML curto e bem mais legível que o `.sln` antigo. Ela só agrupa projetos. Com um projeto só ela não é obrigatória, mas vale ter desde o começo.
-
-### 2. Projeto da aplicação
-
-```bash
-dotnet new console -n RagSystems.App -o src/RagSystems.App
-dotnet sln add src/RagSystems.App
-```
-
-Troque `console` pelo template que você precisa: `webapi` para uma API HTTP, `worker` para um serviço em background, `classlib` para uma biblioteca. O `dotnet new list` mostra todos.
-
-### 3. Rodar
-
-```bash
+# Build, testes e execução
+dotnet build
+dotnet test
 dotnet run --project src/RagSystems.App
 ```
 
-Enquanto estiver desenvolvendo, use `dotnet watch --project src/RagSystems.App`. Ele recompila e reinicia o programa sempre que você salva um arquivo.
+Primeira vez? Siga o passo a passo completo em [docs/ambiente.md](docs/ambiente.md).
 
-### 4. Projeto de testes
+## Documentação
 
-```bash
-dotnet new xunit -n RagSystems.Tests -o tests/RagSystems.Tests
-dotnet sln add tests/RagSystems.Tests
-dotnet add tests/RagSystems.Tests reference src/RagSystems.App
-dotnet test
-```
-
-### Resultado
-
-```text
-.
-├── RagSystems.slnx
-├── src/
-│   └── RagSystems.App/        # aplicação (console)
-└── tests/
-    └── RagSystems.Tests/      # testes (xUnit)
-```
+| Documento | Conteúdo |
+| --- | --- |
+| [Ambiente](docs/ambiente.md) | .NET 10 com mise, Qdrant em container, Ollama e o modelo de embedding — o que é cada peça, como instalar e como conferir. |
+| [Construindo o projeto](docs/construindo-o-projeto.md) | Como a solution foi criada, as dependências (e por que cada uma) e a arquitetura planejada da aplicação. |
 
 ## Agentes de IA
 
