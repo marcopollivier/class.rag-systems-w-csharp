@@ -174,3 +174,80 @@ curl http://localhost:6333/readyz      # all shards are ready
 curl http://localhost:11434            # Ollama is running
 ollama list                            # embeddinggemma:300m
 ```
+
+## Desinstalando tudo
+
+Para limpar a máquina ao final da aula. Siga na ordem — do mais específico do projeto ao mais geral — e pule o que você usa em outros projetos.
+
+### 1. Qdrant (container, dados e imagem)
+
+```bash
+# Na raiz do repositório: para o container e apaga a rede e o volume com os dados
+docker compose down -v
+
+# Remove a imagem baixada
+docker rmi qdrant/qdrant:v1.20.3
+```
+
+> `-v` apaga o volume `rag-systems_qdrant_data`, ou seja, todas as coleções e vetores gravados. Sem ele, o container some mas os dados ficam no disco.
+
+### 2. Modelos do Ollama
+
+```bash
+ollama list                     # veja o que foi baixado
+ollama rm embeddinggemma:300m   # repita para cada modelo
+```
+
+Os modelos ficam em `~/.ollama/models`. Se for desinstalar o Ollama inteiro (próximo passo), dá para pular este.
+
+### 3. Ollama
+
+| Sistema | Como remover |
+| --- | --- |
+| macOS (Homebrew) | `brew uninstall --zap --cask ollama-app` — o `--zap` também apaga `~/.ollama` (modelos) e as configurações do app |
+| macOS (instalador) | encerre o app pela barra de menu, apague `/Applications/Ollama.app` e a pasta `~/.ollama` |
+| Windows | *Configurações → Aplicativos → Ollama → Desinstalar* e apague `%USERPROFILE%\.ollama` |
+| Linux | seção *Uninstall* de <https://docs.ollama.com/linux> |
+
+### 4. Pacotes NuGet em cache
+
+Os pacotes do projeto (e de todos os outros projetos .NET da máquina) ficam em cache em `~/.nuget/packages`:
+
+```bash
+dotnet nuget locals all --clear
+```
+
+> Não quebra nada: projetos .NET baixam de novo o que precisarem no próximo `dotnet build`. Só fica mais lento na primeira vez.
+
+### 5. .NET SDK
+
+> **Atenção:** o SDK é compartilhado por todos os projetos .NET da máquina. Só remova se não usar mais.
+
+```bash
+# Instalado via mise
+mise ls dotnet                  # veja as versões instaladas
+mise uninstall dotnet@10        # remove a versão; o mise.toml do repositório não é alterado
+```
+
+Instalado pelo instalador oficial: siga <https://learn.microsoft.com/dotnet/core/install/remove-runtime-sdk-versions>.
+
+### 6. Extensões do VS Code
+
+```bash
+code --uninstall-extension ms-dotnettools.csdevkit
+code --uninstall-extension ms-dotnettools.csharp
+code --uninstall-extension hverlin.mise-vscode
+code --uninstall-extension EditorConfig.EditorConfig
+```
+
+### 7. Repositório
+
+Por último, apague a pasta do repositório clonado.
+
+### Conferindo
+
+```bash
+docker volume ls | grep rag-systems     # nada
+docker images | grep qdrant             # nada
+ollama --version                        # command not found
+```
