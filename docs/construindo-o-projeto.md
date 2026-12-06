@@ -76,15 +76,30 @@ dotnet list src/RagSystems.App package --vulnerable
 
 ## 3. Arquitetura da solução
 
+### Base de conhecimento
+
+Os documentos que o RAG vai pesquisar ficam em [`Documents/`](../Documents), na raiz do repositório — políticas de RH fictícias:
+
+```text
+Documents/
+├── politica-ferias.md
+├── politica-home-office.md
+└── politica-reembolso.md
+```
+
+Ficam fora do projeto C# de propósito: são **dados, não código**. Dá para trocar a base de conhecimento sem mexer na aplicação, e outros projetos (uma API, por exemplo) podem usar os mesmos documentos.
+
+Os documentos foram escritos para facilitar os testes do RAG:
+
+- **Seções com `##`** — permitem comparar chunking por tamanho com chunking por seção.
+- **Fatos específicos** (prazos, valores, quantidades) — perguntas com resposta exata mostram se a busca trouxe o trecho certo e se o modelo inventou algo.
+
+### Aplicação
+
 Estrutura de pastas **planejada** para a aplicação — será criada ao longo das próximas etapas:
 
 ```text
 src/RagSystems.App/
-│
-├── Documents/                      # base de conhecimento (exemplo: políticas de RH)
-│   ├── politica-ferias.md
-│   ├── politica-reembolso.md
-│   └── politica-home-office.md
 │
 ├── Models/
 │   └── DocumentChunk.cs            # um pedaço de documento + metadados
