@@ -6,6 +6,8 @@ using RagSystems.App.Services;
 const string BySizeCollection = "chunks-by-size";
 const string BySectionCollection = "chunks-by-section";
 
+var ollamaUri = new Uri("http://localhost:11434/");
+
 var loader = new DocumentLoader();
 var documents = await loader.LoadAsync("Documents");
 
@@ -13,10 +15,7 @@ var chunker = new TextChunker();
 var chunksBySize = documents.SelectMany(document => chunker.ChunkBySize(document)).ToList();
 var chunksBySection = documents.SelectMany(document => chunker.ChunkBySection(document)).ToList();
 
-IEmbeddingGenerator<string, Embedding<float>> generator = new OllamaApiClient(
-    new Uri("http://localhost:11434/"),
-    "embeddinggemma:300m"
-    );
+IEmbeddingGenerator<string, Embedding<float>> generator = new OllamaApiClient(ollamaUri, "embeddinggemma:300m");
 var embeddingService = new EmbeddingService(generator);
 
 var embeddedBySize = await embeddingService.EmbedChunksAsync(chunksBySize);
@@ -32,27 +31,24 @@ await vectorStore.CreateCollectionIfMissingAsync(BySectionCollection, vectorSize
 await vectorStore.UpsertAsync(BySizeCollection, embeddedBySize);
 await vectorStore.UpsertAsync(BySectionCollection, embeddedBySection);
 
-Console.WriteLine($"{BySizeCollection}: {await vectorStore.CountAsync(BySizeCollection)} pontos");
-Console.WriteLine($"{BySectionCollection}: {await vectorStore.CountAsync(BySectionCollection)} pontos");
+// Same Ollama server, different model: one interface for vectors, another for conversation
+IChatClient chatClient = new OllamaApiClient(ollamaUri, "gemma3:4b");
+var ragService = new RagService(embeddingService, vectorStore, chatClient);
 
-var question = "Quantos dias de férias eu tenho?";
-var questionVector = await embeddingService.EmbedAsync(question);
-Console.WriteLine($"\nPergunta: {question}");
+string[] questions =
+[
+    "Quantos dias de férias eu tenho?",
+    "Qual o prazo para pedir reembolso de uma despesa?",
+    "Qual o valor do auxílio para home office?",
+    "Quem precisa aprovar uma despesa de R$ 2.000,00?",
+    "A empresa oferece plano de saúde?",
+];
 
-foreach (var collection in new[] { BySizeCollection, BySectionCollection })
+foreach (var question in questions)
 {
-    Console.WriteLine($"\n--- {collection} ---");
+    var answer = await ragService.AskAsync(BySectionCollection, question);
 
-    var results = await vectorStore.SearchAsync(collection, questionVector);
-    foreach (var result in results)
-    {
-        Console.WriteLine($"[{result.Score:F3}] {result.Source} #{result.Index}: {Preview(result.Content)}");
-    }
-}
-
-// One line per result: line breaks removed and long text cut, just enough to recognize the chunk
-static string Preview(string text)
-{
-    var singleLine = text.ReplaceLineEndings(" ");
-    return singleLine.Length <= 100 ? singleLine : singleLine[..100] + "...";
+    Console.WriteLine($"\nPergunta: {question}");
+    Console.WriteLine($"Resposta: {answer.Answer.Trim()}");
+    Console.WriteLine($"Fontes: {string.Join(", ", answer.Sources.Select(source => $"{source.Source} #{source.Index} ({source.Score:F3})"))}");
 }
