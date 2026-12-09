@@ -16,5 +16,6 @@ ingestão → chunking → embeddings → armazenamento vetorial → busca → g
 | [3. Embeddings](03-embeddings.md) | `EmbeddingService` transforma os chunks e a pergunta em vetores. |
 | [4. Armazenamento e busca](04-armazenamento-e-busca.md) | `VectorStoreService` grava os chunks no Qdrant e busca os mais parecidos com a pergunta. |
 | [5. Modelo de chat](05-modelo-de-chat.md) | Escolha e instalação do `gemma3:4b`, o modelo que vai escrever a resposta. |
+| [6. Geração](06-geracao.md) | `RagService` junta busca e modelo de chat: a pergunta recebe uma resposta baseada nos documentos. |
 
 Conceitos que merecem mais espaço do que um passo comporta ficam em [`docs/conceitos/`](../conceitos/).

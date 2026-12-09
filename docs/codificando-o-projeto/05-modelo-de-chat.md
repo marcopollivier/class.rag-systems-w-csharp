@@ -40,4 +40,4 @@ O passo 6 automatiza a segunda chamada: a pergunta vira vetor, a busca do passo 
 
 ---
 
-[← Passo 4: Armazenamento e busca](04-armazenamento-e-busca.md) · [Índice](README.md)
+[← Passo 4: Armazenamento e busca](04-armazenamento-e-busca.md) · [Índice](README.md) · [Passo 6: Geração →](06-geracao.md)

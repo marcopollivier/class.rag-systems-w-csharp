@@ -96,14 +96,17 @@ Os documentos foram escritos para facilitar os testes do RAG:
 
 ### Aplicação
 
-Estrutura de pastas **planejada** para a aplicação — será criada ao longo das próximas etapas:
+Estrutura de pastas da aplicação, construída passo a passo em [Codificando o projeto](codificando-o-projeto/):
 
 ```text
 src/RagSystems.App/
 │
 ├── Models/
+│   ├── SourceDocument.cs           # um arquivo da base de conhecimento, antes do chunking
 │   ├── DocumentChunk.cs            # um pedaço de documento + metadados
-│   └── RetrievedChunk.cs           # trecho devolvido pela busca + score
+│   ├── EmbeddedChunk.cs            # um chunk + o seu vetor
+│   ├── RetrievedChunk.cs           # trecho devolvido pela busca + score
+│   └── RagAnswer.cs                # resposta gerada + trechos usados como fonte
 │
 ├── Services/
 │   ├── DocumentLoader.cs           # ingestão: lê os documentos
