@@ -41,7 +41,7 @@ Primeira vez? Siga o passo a passo completo em [docs/ambiente.md](docs/ambiente.
 | --- | --- |
 | [Ambiente](docs/ambiente.md) | .NET 10 com mise, Qdrant em container, Ollama e o modelo de embedding — o que é cada peça, como instalar e como conferir. |
 | [Construindo o projeto](docs/construindo-o-projeto.md) | Como a solution foi criada, as dependências (e por que cada uma) e a arquitetura planejada da aplicação. |
-| [Codificando o projeto](docs/codificando-o-projeto.md) | O código passo a passo, seguindo o fluxo RAG, com o porquê de cada decisão. |
+| [Codificando o projeto](docs/codificando-o-projeto/) | O código passo a passo, seguindo o fluxo RAG, com o porquê de cada decisão. |
 | [Conceitos](docs/conceitos/) | Aprofundamentos sobre conceitos de RAG, como [chunk por seção vs. por tamanho](docs/conceitos/chunk-secao-vs-tamanho.md). |
 
 ## Agentes de IA
