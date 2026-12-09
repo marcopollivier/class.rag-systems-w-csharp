@@ -37,6 +37,7 @@ Clareza vale mais do que esperteza.
 - Versões de servidor, imagem e modelo são fixadas de propósito (nada de `latest`): client e
   servidor do Qdrant precisam casar, e trocar o modelo de embedding invalida coleções já indexadas.
 - Detalhes em [`docs/ambiente.md`](docs/ambiente.md) e [`docs/construindo-o-projeto.md`](docs/construindo-o-projeto.md).
+- O código é documentado passo a passo em [`docs/codificando-o-projeto.md`](docs/codificando-o-projeto.md); aprofundamentos de conceitos ficam em `docs/conceitos/`. Ao mudar o código de uma etapa, mantenha o trecho correspondente do guia em sincronia.
 
 ## Comandos
 
