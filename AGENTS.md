@@ -34,6 +34,7 @@ Clareza vale mais do que esperteza.
 | Ollama | `localhost:11434` | app nativo (não usar container no macOS: sem GPU) |
 
 - Modelo de embedding: `embeddinggemma:300m` — vetores de **768** dimensões, contexto de 2048 tokens.
+- Modelo de chat: `gemma3:4b` — 3.9B parâmetros, contexto de 128K tokens, responde sem etapa de raciocínio.
 - Versões de servidor, imagem e modelo são fixadas de propósito (nada de `latest`): client e
   servidor do Qdrant precisam casar, e trocar o modelo de embedding invalida coleções já indexadas.
 - Detalhes em [`docs/ambiente.md`](docs/ambiente.md) e [`docs/construindo-o-projeto.md`](docs/construindo-o-projeto.md).

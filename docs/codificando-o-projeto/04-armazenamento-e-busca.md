@@ -252,4 +252,4 @@ Vale testar outras perguntas trocando a variável `question`, como "Qual o valor
 
 ---
 
-[← Passo 3: Embeddings](03-embeddings.md) · [Índice](README.md)
+[← Passo 3: Embeddings](03-embeddings.md) · [Índice](README.md) · [Passo 5: Modelo de chat →](05-modelo-de-chat.md)

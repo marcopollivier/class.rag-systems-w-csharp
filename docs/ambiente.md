@@ -8,8 +8,9 @@ Tudo o que precisa estar instalado e rodando na sua máquina antes de escrever a
 | Qdrant | 1.20.3 | banco vetorial: guarda os embeddings e faz a busca por similaridade | container (Docker/Podman) |
 | Ollama | 0.40.x | servidor de modelos de IA locais | app nativo |
 | `embeddinggemma:300m` | — | modelo que transforma texto em vetor | dentro do Ollama |
+| `gemma3:4b` | — | modelo de chat que escreve a resposta | dentro do Ollama |
 
-> **Espaço em disco:** reserve pelo menos ~10 GB livres. O modelo de embedding ocupa ~620 MB, a imagem do Qdrant algumas centenas de MB, e o modelo de chat (próximas etapas) de 2 a 5 GB. Com o disco quase cheio o download falha ou o sistema fica instável — se precisar abrir espaço, `docker builder prune` e caches de gerenciadores de pacotes (`yarn cache clean`, `npm cache clean --force`) costumam liberar vários GB sem risco.
+> **Espaço em disco:** reserve pelo menos ~10 GB livres. O modelo de embedding ocupa ~620 MB, a imagem do Qdrant algumas centenas de MB, e o modelo de chat ~3,4 GB. Com o disco quase cheio o download falha ou o sistema fica instável — se precisar abrir espaço, `docker builder prune` e caches de gerenciadores de pacotes (`yarn cache clean`, `npm cache clean --force`) costumam liberar vários GB sem risco.
 
 ## 1. .NET 10
 
@@ -101,7 +102,7 @@ A aplicação C# **não roda o modelo**: ela faz requisições HTTP para esse se
 No RAG usamos **dois modelos com papéis diferentes**:
 
 - **Embedding** (`embeddinggemma`) — transforma texto em vetor. É o que vai para o Qdrant e o que a busca compara.
-- **Chat** (próximas etapas) — recebe a pergunta + os trechos encontrados na busca e escreve a resposta.
+- **Chat** (`gemma3:4b`) — recebe a pergunta + os trechos encontrados na busca e escreve a resposta.
 
 ### Por que app nativo e não container
 
@@ -166,6 +167,66 @@ As duas primeiras frases não têm nenhuma palavra em comum e mesmo assim ficara
 
 > A primeira chamada demora ~1 s porque o Ollama carrega o modelo na memória; as seguintes levam milissegundos. Depois de alguns minutos ocioso, o modelo é descarregado.
 
+### Modelo de chat
+
+```bash
+ollama pull gemma3:4b
+ollama show gemma3:4b
+```
+
+O que o `ollama show` revela e por que importa:
+
+| Campo | Valor | Impacto no projeto |
+| --- | --- | --- |
+| `parameters` | 3.9B | pequeno o bastante para rodar em notebook (~3,4 GB), grande o bastante para responder bem em português |
+| `context length` | 131072 tokens | cabem com folga a pergunta, as instruções e os trechos encontrados na busca |
+| `quantization` | Q4_K_M | pesos comprimidos para 4 bits: ocupa ~1/4 da memória do modelo original, com pouca perda de qualidade |
+| `Capabilities` | `completion`, `vision` | conversa (e entende imagens, que não vamos usar) |
+| `temperature` | 1 | padrão "criativo"; no RAG vamos baixar para a resposta ficar fiel aos trechos |
+
+Por que o `gemma3:4b` e não outro:
+
+| Modelo | Tamanho | Por que não |
+| --- | --- | --- |
+| `qwen3.5:4b` | 3,3 GB | "pensa" antes de responder: mais lento, e o raciocínio vem misturado na saída |
+| `gemma4:e2b` | 4,6 GB | geração mais nova, porém maior e ainda pouco testada no projeto |
+| `llama3.2:3b` | 2,0 GB | o mais leve, mas o português é mais fraco |
+
+O `gemma3:4b` responde direto, vai bem em português, é da mesma família do `embeddinggemma` e roda em máquinas com 8 GB de RAM. A tag `:4b` é fixada pelo mesmo motivo das outras: trocar o modelo muda as respostas, e os resultados da aula deixam de ser reproduzíveis.
+
+### Vendo por que o RAG existe
+
+A mesma pergunta, feita duas vezes ao mesmo modelo. Primeiro sem nenhum contexto:
+
+```bash
+curl http://localhost:11434/api/chat -d '{
+  "model": "gemma3:4b",
+  "stream": false,
+  "messages": [
+    { "role": "user", "content": "Qual o valor do auxílio mensal para home office na minha empresa?" }
+  ]
+}'
+```
+
+O modelo não conhece a empresa, então responde com generalidades: sugere procurar o RH e chuta valores "comuns" entre R$ 100 e R$ 500.
+
+Agora com o trecho da [política de home office](../Documents/politica-home-office.md) no prompt:
+
+```bash
+curl http://localhost:11434/api/chat -d '{
+  "model": "gemma3:4b",
+  "stream": false,
+  "messages": [
+    { "role": "system", "content": "Responda usando apenas o contexto abaixo. Se a resposta não estiver no contexto, diga que não sabe.\n\nContexto:\nColaboradores nas modalidades híbrida e remota recebem ajuda de custo mensal de R$ 150,00 para despesas com internet e energia, paga junto com o salário." },
+    { "role": "user", "content": "Qual o valor do auxílio mensal para home office na minha empresa?" }
+  ]
+}'
+```
+
+A resposta passa a ser `R$ 150,00` — mesmo com o documento falando em "ajuda de custo" e a pergunta em "auxílio". Encontrar esse trecho sozinho e colocá-lo no prompt é exatamente o que a aplicação faz: a busca (passo 4) acha o trecho e a geração (passo 6) monta o prompt.
+
+> A primeira resposta demora alguns segundos enquanto o modelo é carregado (~3,4 GB na memória); depois, o `gemma3:4b` gera em torno de 45 tokens/s num M3 Pro.
+
 ## Checklist
 
 Com tudo no ar, estes comandos devem responder:
@@ -174,7 +235,7 @@ Com tudo no ar, estes comandos devem responder:
 dotnet --version                       # 10.0.x
 curl http://localhost:6333/readyz      # all shards are ready
 curl http://localhost:11434            # Ollama is running
-ollama list                            # embeddinggemma:300m
+ollama list                            # embeddinggemma:300m e gemma3:4b
 ```
 
 ## Desinstalando tudo
@@ -197,7 +258,8 @@ docker rmi qdrant/qdrant:v1.20.3
 
 ```bash
 ollama list                     # veja o que foi baixado
-ollama rm embeddinggemma:300m   # repita para cada modelo
+ollama rm embeddinggemma:300m
+ollama rm gemma3:4b
 ```
 
 Os modelos ficam em `~/.ollama/models`. Se for desinstalar o Ollama inteiro (próximo passo), dá para pular este.
