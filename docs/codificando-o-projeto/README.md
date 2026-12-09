@@ -17,5 +17,6 @@ ingestão → chunking → embeddings → armazenamento vetorial → busca → g
 | [4. Armazenamento e busca](04-armazenamento-e-busca.md) | `VectorStoreService` grava os chunks no Qdrant e busca os mais parecidos com a pergunta. |
 | [5. Modelo de chat](05-modelo-de-chat.md) | Escolha e instalação do `gemma3:4b`, o modelo que vai escrever a resposta. |
 | [6. Geração](06-geracao.md) | `RagService` junta busca e modelo de chat: a pergunta recebe uma resposta baseada nos documentos. |
+| [7. Testes](07-testes.md) | Testes do `TextChunker` no lugar do `UnitTest1` vazio, e como conferir que eles pegam os erros que prometem pegar. |
 
 Conceitos que merecem mais espaço do que um passo comporta ficam em [`docs/conceitos/`](../conceitos/).

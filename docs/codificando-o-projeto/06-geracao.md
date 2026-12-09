@@ -209,4 +209,4 @@ O que observar:
 
 ---
 
-[← Passo 5: Modelo de chat](05-modelo-de-chat.md) · [Índice](README.md)
+[← Passo 5: Modelo de chat](05-modelo-de-chat.md) · [Índice](README.md) · [Passo 7: Testes →](07-testes.md)
