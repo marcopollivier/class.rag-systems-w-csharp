@@ -102,7 +102,8 @@ Estrutura de pastas **planejada** para a aplicação — será criada ao longo d
 src/RagSystems.App/
 │
 ├── Models/
-│   └── DocumentChunk.cs            # um pedaço de documento + metadados
+│   ├── DocumentChunk.cs            # um pedaço de documento + metadados
+│   └── RetrievedChunk.cs           # trecho devolvido pela busca + score
 │
 ├── Services/
 │   ├── DocumentLoader.cs           # ingestão: lê os documentos

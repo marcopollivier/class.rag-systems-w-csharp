@@ -58,6 +58,7 @@ services:
   qdrant:
     # Pinned to match Qdrant.Client 1.20.x — client and server should share major.minor
     image: qdrant/qdrant:v1.20.3
+    restart: unless-stopped
     ports:
       - "6333:6333" # REST API + dashboard
       - "6334:6334" # gRPC (used by Qdrant.Client)
@@ -74,6 +75,7 @@ Alguns detalhes que importam:
 - **Duas portas.** `6333` é a API REST e o dashboard; `6334` é o gRPC, que é o protocolo usado pelo `Qdrant.Client` no C#.
 - **`name: rag-systems`** dá nome ao projeto Compose. Sem ele, o Docker usa o nome da pasta e os recursos viram `classrag-systems-w-csharp-...`.
 - **Volume nomeado.** Os dados sobrevivem a `docker compose down`; só `docker compose down -v` apaga tudo.
+- **`restart: unless-stopped`.** O Qdrant volta sozinho quando o Docker reinicia (depois de um reboot, por exemplo), a não ser que você tenha parado o container manualmente.
 
 Suba e confira:
 
