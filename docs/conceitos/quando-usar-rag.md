@@ -18,7 +18,7 @@ Consulta (online, a cada pergunta)
   pergunta → embedding → busca → trechos + pergunta → modelo de chat → resposta
 ```
 
-A indexação é um pipeline de dados, que pode rodar em lote, ser reprocessado e ser monitorado como qualquer ETL. A consulta é um caminho síncrono, sensível a latência e custo por requisição. Este projeto implementa os dois: os passos 1 a 4 de [Codificando o projeto](../codificando-o-projeto/) são a indexação, e os passos 4 e 6 são a consulta.
+A indexação é um pipeline de dados, que pode rodar em lote, ser reprocessado e ser monitorado como qualquer ETL. A consulta é um caminho síncrono, sensível a latência e custo por requisição. Este projeto implementa os dois: os passos 1 a 4 de [Codificando o projeto](../codificando-o-projeto/) são a indexação, e os passos 3, 4 e 6 são a consulta.
 
 A frase para guardar: **RAG é um problema de busca com um LLM no final.** Se a busca traz o trecho errado, o modelo responde errado com toda a confiança. Por isso, a maior parte do trabalho de um RAG está no retrieval (chunking, embeddings, filtros, ranqueamento), e não no prompt.
 
@@ -63,7 +63,7 @@ Além disso, RAG tem custos que entram em qualquer decisão de arquitetura:
 
 ## E este projeto?
 
-Os três documentos de `Documents/` somam cerca de 5,5 mil caracteres, menos de 2 mil tokens. Isso cabe com folga na janela de 128 mil tokens do `gemma3:4b`. **Em produção, para esta base, a primeira linha da tabela acima venceria:** colocar as três políticas inteiras no prompt seria mais simples e não correria o risco de a busca deixar uma regra de fora.
+Os três documentos de `Documents/` somam cerca de 5,3 mil caracteres, menos de 2 mil tokens. Isso cabe com folga na janela de 128 mil tokens do `gemma3:4b`. **Em produção, para esta base, a primeira linha da tabela acima venceria:** colocar as três políticas inteiras no prompt seria mais simples e não correria o risco de a busca deixar uma regra de fora.
 
 O RAG está aqui porque é o assunto da aula, e uma base pequena deixa cada passo fácil de conferir. Ele passaria a fazer sentido de verdade se a empresa tivesse, por exemplo:
 

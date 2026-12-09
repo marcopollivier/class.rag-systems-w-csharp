@@ -10,16 +10,17 @@ Ela não sabe nada sobre como os chunks se relacionam entre si. Para a busca, a 
 
 ## Onde ela falha
 
-**Perguntas globais**, cuja resposta está espalhada pela base inteira. Pegue "quem precisa aprovar o quê nas políticas da empresa?". A resposta está em pelo menos quatro seções de três arquivos:
+**Perguntas globais**, cuja resposta está espalhada pela base inteira. Pegue "quem precisa aprovar o quê nas políticas da empresa?". A resposta está em cinco seções de três arquivos:
 
 ```text
-politica-ferias.md        ## Solicitação de férias   → gestor imediato
-politica-reembolso.md     ## Aprovação               → gestor do centro de custo; financeiro acima de R$ 1.000,00
-politica-home-office.md   ## Elegibilidade           → gestor da equipe
-politica-home-office.md   ## Mudança de cidade       → gestor e RH
+politica-ferias.md        ## Solicitação de férias      → gestor imediato
+politica-reembolso.md     ## Aprovação                  → gestor do centro de custo; financeiro acima de R$ 1.000,00
+politica-home-office.md   ## Elegibilidade              → gestor da equipe
+politica-home-office.md   ## Trabalho remoto integral   → liderança e RH
+politica-home-office.md   ## Mudança de cidade          → gestor e RH
 ```
 
-Com `limit = 3`, a busca devolve no máximo três trechos. Pelo menos uma regra fica de fora, e o modelo responde com segurança a partir de uma resposta incompleta. Aumentar o `limit` ajuda nesta base, mas não escala: numa base com 10 mil documentos, a pergunta "quais são os principais temas destes documentos?" não tem um chunk que se pareça com ela.
+Com `limit = 3`, a busca devolve no máximo três trechos. Pelo menos duas regras ficam de fora, e o modelo responde com segurança a partir de uma resposta incompleta. Aumentar o `limit` ajuda nesta base, mas não escala: numa base com 10 mil documentos, a pergunta "quais são os principais temas destes documentos?" não tem um chunk que se pareça com ela.
 
 **Perguntas com vários saltos** (*multi-hop*), em que a resposta de uma parte é a entrada da outra. Num sistema de contratos: "quais fornecedores seriam afetados se a subsidiária X for vendida?". É preciso descobrir os contratos da subsidiária X, depois os fornecedores desses contratos, depois as cláusulas de mudança de controle de cada um. Cada salto está num documento diferente, e o texto da pergunta não se parece com nenhum deles.
 
@@ -28,12 +29,14 @@ Com `limit = 3`, a busca devolve no máximo três trechos. Pelo menos uma regra 
 A ideia é guardar, além dos trechos, as **entidades e as relações** entre elas. Com as nossas políticas:
 
 ```text
-(Férias)                 -[APROVADO_POR]-> (Gestor imediato)
-(Reembolso)              -[APROVADO_POR]-> (Gestor do centro de custo)
-(Reembolso > R$ 1.000)   -[APROVADO_POR]-> (Financeiro)
-(Trabalho remoto)        -[APROVADO_POR]-> (Gestor da equipe)
-(Mudança de cidade)      -[APROVADO_POR]-> (Gestor)
-(Mudança de cidade)      -[APROVADO_POR]-> (RH)
+(Férias)                    -[APROVADO_POR]-> (Gestor imediato)
+(Reembolso)                 -[APROVADO_POR]-> (Gestor do centro de custo)
+(Reembolso > R$ 1.000)      -[APROVADO_POR]-> (Financeiro)
+(Home office)               -[APROVADO_POR]-> (Gestor da equipe)
+(Trabalho remoto integral)  -[APROVADO_POR]-> (Liderança)
+(Trabalho remoto integral)  -[APROVADO_POR]-> (RH)
+(Mudança de cidade)         -[APROVADO_POR]-> (Gestor)
+(Mudança de cidade)         -[APROVADO_POR]-> (RH)
 ```
 
 "Quem aprova o quê?" deixa de ser uma busca por similaridade e vira um percurso no grafo: todas as arestas `APROVADO_POR`. Nenhuma regra fica de fora por falta de espaço no `limit`.
