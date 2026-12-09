@@ -1,0 +1,19 @@
+meta {
+  name: Delete test collection
+  type: http
+  seq: 15
+}
+
+delete {
+  url: {{qdrantUrl}}/collections/{{testCollection}}
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 200
+}
+
+docs {
+  Apaga a coleção de teste. Para apagar uma coleção da aplicação, troque por `{{collection}}`: a aplicação recria e reindexa na próxima execução.
+}

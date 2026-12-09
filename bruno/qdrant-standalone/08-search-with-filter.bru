@@ -1,0 +1,34 @@
+meta {
+  name: 8. Busca com filtro
+  type: http
+  seq: 8
+}
+
+post {
+  url: {{qdrantUrl}}/collections/playground/points/query
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "query": [0.6, 0.0, 0.0, 0.8],
+    "filter": {
+      "must": [
+        { "key": "tema", "match": { "value": "home office" } }
+      ]
+    },
+    "limit": 3,
+    "with_payload": true
+  }
+}
+
+assert {
+  res.status: eq 200
+}
+
+docs {
+  A mesma busca, mas só entre os pontos com `tema` igual a `home office`. O filtro é aplicado **antes** de comparar os vetores: o melhor resultado agora é "R$ 150,00 por mês", que também fala de dinheiro.
+
+  Filtros por payload são como se faz controle de acesso num RAG (o usuário só recebe o que pode ver) e como se restringe a busca a um documento, uma área ou uma data. Além de `must`, existem `should` (pelo menos uma condição) e `must_not` (nenhuma).
+}

@@ -1,0 +1,9 @@
+{
+  "version": "1",
+  "name": "RAG Systems",
+  "type": "collection",
+  "ignore": [
+    "node_modules",
+    ".git"
+  ]
+}

@@ -1,0 +1,25 @@
+meta {
+  name: Show model
+  type: http
+  seq: 5
+}
+
+post {
+  url: {{ollamaUrl}}/api/show
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "model": "{{chatModel}}"
+  }
+}
+
+assert {
+  res.status: eq 200
+}
+
+docs {
+  Detalhes do modelo (equivalente a `ollama show`): parâmetros, tamanho do contexto, capacidades. Troque por `{{embeddingModel}}` para ver as 768 dimensões do modelo de embedding.
+}

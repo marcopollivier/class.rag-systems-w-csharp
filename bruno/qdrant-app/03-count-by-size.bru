@@ -1,0 +1,25 @@
+meta {
+  name: 3. Quantos pontos: por tamanho
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{qdrantUrl}}/collections/chunks-by-size/points/count
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "exact": true
+  }
+}
+
+assert {
+  res.status: eq 200
+}
+
+docs {
+  Deve ser **14** (4 + 6 + 4 janelas de 500 caracteres).
+}

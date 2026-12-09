@@ -1,0 +1,19 @@
+meta {
+  name: Root (version)
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{qdrantUrl}}/
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 200
+}
+
+docs {
+  Nome e versão do servidor. Deve ser 1.20.x, a mesma linha do `Qdrant.Client` do projeto.
+}

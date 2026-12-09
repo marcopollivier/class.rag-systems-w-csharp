@@ -1,0 +1,28 @@
+meta {
+  name: Create test collection
+  type: http
+  seq: 13
+}
+
+put {
+  url: {{qdrantUrl}}/collections/{{testCollection}}
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "vectors": {
+      "size": 768,
+      "distance": "Cosine"
+    }
+  }
+}
+
+assert {
+  res.status: eq 200
+}
+
+docs {
+  Cria a coleção `bruno-test`, separada das coleções da aplicação, para experimentar sem estragar os dados. Falha se ela já existir: rode `Delete test collection` antes.
+}

@@ -1,0 +1,19 @@
+meta {
+  name: 1. Coleções
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{qdrantUrl}}/collections
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 200
+}
+
+docs {
+  As coleções que existem agora. Depois de rodar a aplicação: `chunks-by-section` e `chunks-by-size`. Vazio quer dizer que a aplicação ainda não rodou (ou que as coleções foram apagadas).
+}

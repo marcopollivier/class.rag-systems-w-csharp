@@ -1,0 +1,27 @@
+meta {
+  name: Query by question
+  type: http
+  seq: 11
+}
+
+post {
+  url: {{qdrantUrl}}/collections/{{collection}}/points/query
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "query": {{questionVector}},
+    "limit": 3,
+    "with_payload": true
+  }
+}
+
+assert {
+  res.status: eq 200
+}
+
+docs {
+  A busca do RAG, feita à mão: os 3 chunks mais parecidos com a pergunta. **Rode antes** `Ollama > Embed question`, que gera o vetor da pergunta e o guarda em `questionVector`. É o que o `SearchAsync` do passo 4 faz.
+}

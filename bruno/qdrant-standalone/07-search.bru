@@ -1,0 +1,31 @@
+meta {
+  name: 7. Busca por similaridade
+  type: http
+  seq: 7
+}
+
+post {
+  url: {{qdrantUrl}}/collections/playground/points/query
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "query": [0.6, 0.0, 0.0, 0.8],
+    "limit": 3,
+    "with_payload": true
+  }
+}
+
+assert {
+  res.status: eq 200
+}
+
+docs {
+  A operação principal de um banco vetorial: dado um vetor, devolver os pontos mais próximos, com o `score` de cada um.
+
+  O vetor `[0.6, 0, 0, 0.8]` quer dizer "férias + dinheiro", algo como "quero receber dinheiro pelas minhas férias". O primeiro resultado é "É possível vender até 10 dias de férias", mesmo que nenhuma palavra seja igual: a busca compara **vetores**, não texto.
+
+  Com `Cosine`, o score vai de -1 a 1: 1 é a mesma direção, 0 é sem relação nenhuma. Troque o vetor da consulta e veja a ordem mudar: `[0, 0, 1, 0]` traz os pontos de home office.
+}

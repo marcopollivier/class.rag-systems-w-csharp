@@ -1,0 +1,32 @@
+meta {
+  name: Query by question (filter by source)
+  type: http
+  seq: 12
+}
+
+post {
+  url: {{qdrantUrl}}/collections/{{collection}}/points/query
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "query": {{questionVector}},
+    "filter": {
+      "must": [
+        { "key": "source", "match": { "value": "politica-reembolso.md" } }
+      ]
+    },
+    "limit": 3,
+    "with_payload": true
+  }
+}
+
+assert {
+  res.status: eq 200
+}
+
+docs {
+  A mesma busca, mas só entre os chunks de `politica-reembolso.md`. Filtro por metadado é como se implementa controle de acesso no RAG: o usuário só recebe trechos que pode ver. Também depende de `Ollama > Embed question`.
+}

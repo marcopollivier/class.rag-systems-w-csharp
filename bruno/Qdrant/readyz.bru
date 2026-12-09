@@ -1,0 +1,19 @@
+meta {
+  name: Readyz
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{qdrantUrl}}/readyz
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 200
+}
+
+docs {
+  O servidor está pronto para receber requisições (`all shards are ready`).
+}

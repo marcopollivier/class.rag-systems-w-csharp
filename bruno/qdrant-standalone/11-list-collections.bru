@@ -1,0 +1,19 @@
+meta {
+  name: 11. Listar as coleções
+  type: http
+  seq: 11
+}
+
+get {
+  url: {{qdrantUrl}}/collections
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 200
+}
+
+docs {
+  Todas as coleções do servidor. A `playground` aparece aqui até ser apagada.
+}

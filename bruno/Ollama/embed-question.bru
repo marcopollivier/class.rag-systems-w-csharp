@@ -1,0 +1,31 @@
+meta {
+  name: Embed question
+  type: http
+  seq: 8
+}
+
+post {
+  url: {{ollamaUrl}}/api/embed
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "model": "{{embeddingModel}}",
+    "input": "{{question}}"
+  }
+}
+
+script:post-response {
+  // Saves the vector so the Qdrant "Query by question" requests can search with it
+  bru.setVar("questionVector", JSON.stringify(res.body.embeddings[0]));
+}
+
+assert {
+  res.status: eq 200
+}
+
+docs {
+  Transforma a pergunta da variável `question` em vetor e guarda o resultado na variável `questionVector`. **Rode antes** das requisições do Qdrant que buscam por pergunta.
+}

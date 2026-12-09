@@ -1,0 +1,19 @@
+meta {
+  name: 2. Ver a coleção
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{qdrantUrl}}/collections/playground
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 200
+}
+
+docs {
+  A configuração (`size: 4`, `distance: Cosine`) e o estado da coleção. O `points_count` começa em 0.
+}

@@ -1,0 +1,35 @@
+meta {
+  name: Upsert test point
+  type: http
+  seq: 14
+}
+
+put {
+  url: {{qdrantUrl}}/collections/{{testCollection}}/points?wait=true
+  body: json
+  auth: none
+}
+
+params:query {
+  wait: true
+}
+
+body:json {
+  {
+    "points": [
+      {
+        "id": 1,
+        "vector": {{questionVector}},
+        "payload": { "content": "{{question}}", "source": "bruno" }
+      }
+    ]
+  }
+}
+
+assert {
+  res.status: eq 200
+}
+
+docs {
+  Grava um ponto na coleção de teste, usando o vetor da pergunta. Rodar de novo com o mesmo `id` sobrescreve o ponto em vez de duplicar: é o upsert do passo 4. Depende de `Ollama > Embed question`.
+}

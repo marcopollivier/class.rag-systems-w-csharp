@@ -1,0 +1,29 @@
+meta {
+  name: 10. Apagar um ponto
+  type: http
+  seq: 10
+}
+
+post {
+  url: {{qdrantUrl}}/collections/playground/points/delete?wait=true
+  body: json
+  auth: none
+}
+
+params:query {
+  wait: true
+}
+
+body:json {
+  {
+    "points": [6]
+  }
+}
+
+assert {
+  res.status: eq 200
+}
+
+docs {
+  Apaga o ponto 6. Também dá para apagar por filtro, trocando `points` por `"filter": { ... }`: é como se remove todos os chunks de um documento antes de indexá-lo de novo. Depois desta, `4. Contar os pontos` dá 5.
+}

@@ -1,0 +1,30 @@
+meta {
+  name: Embed batch
+  type: http
+  seq: 7
+}
+
+post {
+  url: {{ollamaUrl}}/api/embed
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "model": "{{embeddingModel}}",
+    "input": [
+      "O Qdrant armazena vetores.",
+      "Bancos vetoriais guardam embeddings.",
+      "Receita de bolo de cenoura."
+    ]
+  }
+}
+
+assert {
+  res.status: eq 200
+}
+
+docs {
+  Vários textos numa requisição só, como o `EmbedChunksAsync` do passo 3. As duas primeiras frases geram vetores próximos (similaridade de cosseno ~0.54); a terceira, distante (~0.21).
+}

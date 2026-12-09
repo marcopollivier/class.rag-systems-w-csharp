@@ -1,0 +1,27 @@
+meta {
+  name: Generate
+  type: http
+  seq: 11
+}
+
+post {
+  url: {{ollamaUrl}}/api/generate
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "model": "{{chatModel}}",
+    "prompt": "Explique em uma frase o que é um embedding.",
+    "stream": false
+  }
+}
+
+assert {
+  res.status: eq 200
+}
+
+docs {
+  Completação de um prompt único, sem histórico de mensagens. O `/api/chat` é o mais usado; este existe para casos de uma pergunta só.
+}

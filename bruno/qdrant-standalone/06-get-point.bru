@@ -1,0 +1,19 @@
+meta {
+  name: 6. Buscar um ponto pelo id
+  type: http
+  seq: 6
+}
+
+get {
+  url: {{qdrantUrl}}/collections/playground/points/3
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 200
+}
+
+docs {
+  Busca direta pelo id, como uma chave primária. Não envolve similaridade nenhuma.
+}

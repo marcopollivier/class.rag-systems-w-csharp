@@ -1,0 +1,27 @@
+meta {
+  name: Scroll points
+  type: http
+  seq: 8
+}
+
+post {
+  url: {{qdrantUrl}}/collections/{{collection}}/points/scroll
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "limit": 5,
+    "with_payload": true,
+    "with_vector": false
+  }
+}
+
+assert {
+  res.status: eq 200
+}
+
+docs {
+  Lista os pontos, de 5 em 5, com o payload (`content`, `source`, `index`). Para a próxima página, passe o `next_page_offset` da resposta como `offset`.
+}

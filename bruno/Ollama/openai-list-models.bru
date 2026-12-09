@@ -1,0 +1,19 @@
+meta {
+  name: OpenAI-compatible: list models
+  type: http
+  seq: 13
+}
+
+get {
+  url: {{ollamaUrl}}/v1/models
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 200
+}
+
+docs {
+  O Ollama também expõe uma API no formato da OpenAI, em `/v1`. Qualquer biblioteca feita para a OpenAI funciona com ele trocando só a URL base.
+}
