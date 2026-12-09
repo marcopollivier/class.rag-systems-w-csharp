@@ -1,0 +1,19 @@
+meta {
+  name: 12. Apagar a coleção
+  type: http
+  seq: 12
+}
+
+delete {
+  url: {{qdrantUrl}}/collections/playground
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 200
+}
+
+docs {
+  Apaga a coleção `playground` inteira, com todos os pontos. Para recomeçar a brincadeira, rode de novo a partir de `1. Criar a coleção`.
+}

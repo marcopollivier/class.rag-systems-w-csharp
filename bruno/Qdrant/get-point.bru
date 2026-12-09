@@ -1,0 +1,19 @@
+meta {
+  name: Get point by id
+  type: http
+  seq: 9
+}
+
+get {
+  url: {{qdrantUrl}}/collections/{{collection}}/points/{{pointId}}
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 200
+}
+
+docs {
+  Busca um ponto pelo id. O `pointId` do ambiente é o chunk `politica-ferias.md #1` ("Direito a férias"): como o id é determinístico (SHA-256 de `politica-ferias.md#1`), ele é o mesmo em qualquer máquina.
+}

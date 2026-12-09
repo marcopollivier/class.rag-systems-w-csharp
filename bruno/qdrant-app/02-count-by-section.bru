@@ -1,0 +1,25 @@
+meta {
+  name: 2. Quantos pontos: por seção
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{qdrantUrl}}/collections/chunks-by-section/points/count
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "exact": true
+  }
+}
+
+assert {
+  res.status: eq 200
+}
+
+docs {
+  Deve ser **24** (7 + 9 + 8 seções). Se der 48, 72..., os ids não são determinísticos e cada execução duplicou os pontos (passo 4 do guia). Se der 404, a coleção não existe.
+}

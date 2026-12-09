@@ -1,0 +1,19 @@
+meta {
+  name: 6. Um chunk pelo id
+  type: http
+  seq: 6
+}
+
+get {
+  url: {{qdrantUrl}}/collections/chunks-by-section/points/{{pointId}}
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 200
+}
+
+docs {
+  O chunk "Direito a férias" (`politica-ferias.md #1`). O id é o mesmo em qualquer máquina porque é calculado a partir de `politica-ferias.md#1`.
+}

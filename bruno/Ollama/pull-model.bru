@@ -1,0 +1,26 @@
+meta {
+  name: Pull model
+  type: http
+  seq: 12
+}
+
+post {
+  url: {{ollamaUrl}}/api/pull
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "model": "{{chatModel}}",
+    "stream": false
+  }
+}
+
+assert {
+  res.status: eq 200
+}
+
+docs {
+  Baixa o modelo (equivalente a `ollama pull`). Se ele já estiver na máquina, só confere e termina rápido. Com um modelo novo, pode levar minutos e baixar alguns GB.
+}

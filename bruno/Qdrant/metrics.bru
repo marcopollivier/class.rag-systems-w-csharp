@@ -1,0 +1,19 @@
+meta {
+  name: Metrics
+  type: http
+  seq: 17
+}
+
+get {
+  url: {{qdrantUrl}}/metrics
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 200
+}
+
+docs {
+  As mesmas informações no formato do Prometheus, para monitoramento.
+}

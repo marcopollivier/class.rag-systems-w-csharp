@@ -1,0 +1,19 @@
+meta {
+  name: 9. Limpar: apagar chunks-by-size
+  type: http
+  seq: 9
+}
+
+delete {
+  url: {{qdrantUrl}}/collections/chunks-by-size
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 200
+}
+
+docs {
+  **Apaga a coleção inteira**, com todos os pontos. Para recriar: `dotnet run --project src/RagSystems.App`.
+}

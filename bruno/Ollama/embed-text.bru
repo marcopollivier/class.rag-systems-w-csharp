@@ -1,0 +1,26 @@
+meta {
+  name: Embed text
+  type: http
+  seq: 6
+}
+
+post {
+  url: {{ollamaUrl}}/api/embed
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "model": "{{embeddingModel}}",
+    "input": "O funcionário tem direito a 30 dias de férias."
+  }
+}
+
+assert {
+  res.status: eq 200
+}
+
+docs {
+  Transforma um texto em vetor: é o que o passo 0 do guia faz pelo C#. A resposta traz `embeddings` com um vetor de 768 números.
+}

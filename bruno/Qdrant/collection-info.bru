@@ -1,0 +1,19 @@
+meta {
+  name: Collection info
+  type: http
+  seq: 5
+}
+
+get {
+  url: {{qdrantUrl}}/collections/{{collection}}
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 200
+}
+
+docs {
+  Configuração e estado da coleção da variável `collection`: tamanho do vetor (768), distância (`Cosine`) e quantidade de pontos.
+}

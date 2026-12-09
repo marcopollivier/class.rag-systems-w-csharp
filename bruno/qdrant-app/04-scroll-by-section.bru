@@ -1,0 +1,31 @@
+meta {
+  name: 4. Ver os chunks por seção
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{qdrantUrl}}/collections/chunks-by-section/points/scroll
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "limit": 5,
+    "with_payload": true,
+    "with_vector": false
+  }
+}
+
+assert {
+  res.status: eq 200
+}
+
+docs {
+  Os primeiros 5 pontos, com o texto (`content`), o arquivo (`source`) e a posição (`index`). O vetor fica de fora para a resposta caber na tela; troque `with_vector` para `true` para ver os 768 números.
+
+  Os pontos vêm na ordem do id, e não na ordem dos documentos: os ids são hashes, então a sequência parece aleatória.
+
+  Para a próxima página, passe o `next_page_offset` da resposta como `"offset"`.
+}

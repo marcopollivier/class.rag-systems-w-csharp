@@ -1,0 +1,19 @@
+meta {
+  name: Version
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{ollamaUrl}}/api/version
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 200
+}
+
+docs {
+  Versão do servidor Ollama.
+}

@@ -45,6 +45,7 @@ Primeira vez? Siga o passo a passo completo em [docs/ambiente.md](docs/ambiente.
 | [Codificando o projeto](docs/codificando-o-projeto/) | O código passo a passo, seguindo o fluxo RAG, com o porquê de cada decisão. |
 | [Conceitos](docs/conceitos/) | Aprofundamentos sobre conceitos de RAG: [chunk por seção vs. por tamanho](docs/conceitos/chunk-secao-vs-tamanho.md), [quando usar (e quando não usar) RAG](docs/conceitos/quando-usar-rag.md) e [RAG vetorial vs. grafo](docs/conceitos/rag-vetorial-vs-grafo.md). |
 | [Exercícios](docs/exercicios/) | Atividades em grupo, como o [ADR de estratégia de recuperação](docs/exercicios/adr-estrategia-de-recuperacao.md). |
+| [Coleção do Bruno](bruno/) | Requisições prontas para explorar o Ollama e o Qdrant à mão: embeddings, chat com e sem contexto, contagem de pontos e busca por pergunta. |
 
 ## Agentes de IA
 

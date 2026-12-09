@@ -1,0 +1,28 @@
+meta {
+  name: OpenAI-compatible: chat completions
+  type: http
+  seq: 14
+}
+
+post {
+  url: {{ollamaUrl}}/v1/chat/completions
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "model": "{{chatModel}}",
+    "messages": [
+      { "role": "user", "content": "Responda em uma palavra: qual a capital do Brasil?" }
+    ]
+  }
+}
+
+assert {
+  res.status: eq 200
+}
+
+docs {
+  Chat no formato da OpenAI. A resposta vem em `choices[0].message.content`.
+}

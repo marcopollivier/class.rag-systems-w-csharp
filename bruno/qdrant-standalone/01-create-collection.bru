@@ -1,0 +1,34 @@
+meta {
+  name: 1. Criar a coleção
+  type: http
+  seq: 1
+}
+
+put {
+  url: {{qdrantUrl}}/collections/playground
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "vectors": {
+      "size": 4,
+      "distance": "Cosine"
+    }
+  }
+}
+
+assert {
+  res.status: eq 200
+}
+
+docs {
+  Cria a coleção `playground`. Uma coleção é como uma tabela, com uma diferença: todos os vetores dela têm o **mesmo tamanho** e são comparados pela **mesma distância**, e os dois são definidos aqui, na criação, e não mudam depois.
+
+  Aqui os vetores têm só 4 dimensões, para dar para escrever à mão. Os modelos de embedding de verdade geram centenas (o `embeddinggemma` gera 768).
+
+  Distâncias disponíveis: `Cosine` (direção dos vetores, a mais usada para texto), `Dot` (produto escalar), `Euclid` (distância em linha reta) e `Manhattan`.
+
+  Se a coleção já existir, a resposta é um erro: rode `12. Apagar a coleção` antes.
+}

@@ -1,0 +1,27 @@
+meta {
+  name: Query by point (similar chunks)
+  type: http
+  seq: 10
+}
+
+post {
+  url: {{qdrantUrl}}/collections/{{collection}}/points/query
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "query": "{{pointId}}",
+    "limit": 3,
+    "with_payload": ["source", "index"]
+  }
+}
+
+assert {
+  res.status: eq 200
+}
+
+docs {
+  Os chunks mais parecidos com o ponto `pointId`, usando o vetor que já está gravado. Não precisa gerar embedding.
+}

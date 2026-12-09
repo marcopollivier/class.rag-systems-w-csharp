@@ -1,0 +1,29 @@
+meta {
+  name: Chat without context
+  type: http
+  seq: 9
+}
+
+post {
+  url: {{ollamaUrl}}/api/chat
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "model": "{{chatModel}}",
+    "stream": false,
+    "messages": [
+      { "role": "user", "content": "Qual o valor do auxílio mensal para home office na minha empresa?" }
+    ]
+  }
+}
+
+assert {
+  res.status: eq 200
+}
+
+docs {
+  O modelo de chat sem RAG: ele não conhece a empresa e responde com generalidades.
+}

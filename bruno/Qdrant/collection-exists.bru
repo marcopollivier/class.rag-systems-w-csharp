@@ -1,0 +1,19 @@
+meta {
+  name: Collection exists
+  type: http
+  seq: 6
+}
+
+get {
+  url: {{qdrantUrl}}/collections/{{collection}}/exists
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 200
+}
+
+docs {
+  O que o `CreateCollectionIfMissingAsync` do passo 4 consulta antes de criar a coleção.
+}

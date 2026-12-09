@@ -1,0 +1,21 @@
+meta {
+  name: 8. Limpar: apagar chunks-by-section
+  type: http
+  seq: 8
+}
+
+delete {
+  url: {{qdrantUrl}}/collections/chunks-by-section
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 200
+}
+
+docs {
+  **Apaga a coleção inteira**, com todos os pontos. Use para recomeçar do zero, por exemplo antes de mostrar a duplicação do passo 4.
+
+  Para recriar: `dotnet run --project src/RagSystems.App`. A aplicação cria a coleção se ela não existir e indexa tudo de novo.
+}

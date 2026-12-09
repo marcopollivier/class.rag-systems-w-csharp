@@ -1,0 +1,29 @@
+meta {
+  name: 7. Chunks parecidos com um chunk
+  type: http
+  seq: 7
+}
+
+post {
+  url: {{qdrantUrl}}/collections/chunks-by-section/points/query
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "query": "{{pointId}}",
+    "limit": 3,
+    "with_payload": ["source", "index"]
+  }
+}
+
+assert {
+  res.status: eq 200
+}
+
+docs {
+  Busca por similaridade usando o vetor de um chunk já gravado, sem precisar do Ollama: os 3 chunks mais parecidos com "Direito a férias", com o `score` de cada um. O próprio chunk não aparece no resultado.
+
+  Para buscar por uma pergunta, use `Ollama > Embed question` e depois `Qdrant > Query by question`.
+}

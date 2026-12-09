@@ -1,0 +1,25 @@
+meta {
+  name: Count points
+  type: http
+  seq: 7
+}
+
+post {
+  url: {{qdrantUrl}}/collections/{{collection}}/points/count
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "exact": true
+  }
+}
+
+assert {
+  res.status: eq 200
+}
+
+docs {
+  Quantidade de pontos. É o número que denuncia a duplicação do passo 4: 24 na coleção por seção, 48 se os ids não forem determinísticos.
+}

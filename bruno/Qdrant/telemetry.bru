@@ -1,0 +1,19 @@
+meta {
+  name: Telemetry
+  type: http
+  seq: 16
+}
+
+get {
+  url: {{qdrantUrl}}/telemetry
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 200
+}
+
+docs {
+  Estatísticas do servidor: coleções, requisições e tempos de resposta.
+}

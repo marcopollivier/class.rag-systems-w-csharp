@@ -1,0 +1,32 @@
+meta {
+  name: 5. Chunks de um arquivo
+  type: http
+  seq: 5
+}
+
+post {
+  url: {{qdrantUrl}}/collections/chunks-by-section/points/scroll
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "filter": {
+      "must": [
+        { "key": "source", "match": { "value": "politica-ferias.md" } }
+      ]
+    },
+    "limit": 20,
+    "with_payload": ["source", "index", "content"],
+    "with_vector": false
+  }
+}
+
+assert {
+  res.status: eq 200
+}
+
+docs {
+  Todos os chunks de `politica-ferias.md`, filtrando pelo payload `source`. Troque o arquivo para ver as outras políticas. Filtro não é busca: não há pergunta nem score, só os pontos que satisfazem a condição. Os chunks vêm na ordem do id; a posição no documento está no `index` de cada um.
+}

@@ -1,0 +1,31 @@
+meta {
+  name: Chat with context (manual RAG)
+  type: http
+  seq: 10
+}
+
+post {
+  url: {{ollamaUrl}}/api/chat
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "model": "{{chatModel}}",
+    "stream": false,
+    "options": { "temperature": 0 },
+    "messages": [
+      { "role": "system", "content": "Responda usando apenas o contexto abaixo. Se a resposta não estiver no contexto, diga que não sabe.\n\nContexto:\nColaboradores nas modalidades híbrida e remota recebem ajuda de custo mensal de R$ 150,00 para despesas com internet e energia, paga junto com o salário." },
+      { "role": "user", "content": "Qual o valor do auxílio mensal para home office na minha empresa?" }
+    ]
+  }
+}
+
+assert {
+  res.status: eq 200
+}
+
+docs {
+  A mesma pergunta com o trecho da política no prompt: a resposta passa a ser R$ 150,00. É o que o `RagService` do passo 6 automatiza.
+}

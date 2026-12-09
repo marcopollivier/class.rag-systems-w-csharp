@@ -1,0 +1,25 @@
+meta {
+  name: 4. Contar os pontos
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{qdrantUrl}}/collections/playground/points/count
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "exact": true
+  }
+}
+
+assert {
+  res.status: eq 200
+}
+
+docs {
+  Deve dar 6. Rode `3. Inserir pontos` de novo e conte outra vez: continua 6, porque gravar um id que já existe **sobrescreve** o ponto (upsert), em vez de criar outro.
+}

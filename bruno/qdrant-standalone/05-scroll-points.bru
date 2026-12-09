@@ -1,0 +1,27 @@
+meta {
+  name: 5. Listar os pontos
+  type: http
+  seq: 5
+}
+
+post {
+  url: {{qdrantUrl}}/collections/playground/points/scroll
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "limit": 10,
+    "with_payload": true,
+    "with_vector": true
+  }
+}
+
+assert {
+  res.status: eq 200
+}
+
+docs {
+  Lista os pontos, sem nenhuma busca, como um `SELECT *`. O `limit` define o tamanho da página; com mais pontos que isso, a resposta traz `next_page_offset` para pedir a página seguinte.
+}

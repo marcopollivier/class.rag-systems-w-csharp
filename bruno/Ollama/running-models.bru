@@ -1,0 +1,19 @@
+meta {
+  name: Running models
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{ollamaUrl}}/api/ps
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 200
+}
+
+docs {
+  Modelos carregados na memória agora (equivalente a `ollama ps`). Depois de alguns minutos ocioso, o modelo é descarregado e some daqui.
+}

@@ -1,0 +1,26 @@
+meta {
+  name: OpenAI-compatible: embeddings
+  type: http
+  seq: 15
+}
+
+post {
+  url: {{ollamaUrl}}/v1/embeddings
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "model": "{{embeddingModel}}",
+    "input": "O funcionário tem direito a 30 dias de férias."
+  }
+}
+
+assert {
+  res.status: eq 200
+}
+
+docs {
+  Embeddings no formato da OpenAI. O vetor vem em `data[0].embedding`.
+}

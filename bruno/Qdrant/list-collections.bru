@@ -1,0 +1,19 @@
+meta {
+  name: List collections
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{qdrantUrl}}/collections
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 200
+}
+
+docs {
+  As coleções existentes. Depois de rodar a aplicação: `chunks-by-size` e `chunks-by-section`.
+}

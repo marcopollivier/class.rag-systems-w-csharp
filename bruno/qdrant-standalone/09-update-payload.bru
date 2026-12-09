@@ -1,0 +1,30 @@
+meta {
+  name: 9. Alterar o payload
+  type: http
+  seq: 9
+}
+
+post {
+  url: {{qdrantUrl}}/collections/playground/points/payload?wait=true
+  body: json
+  auth: none
+}
+
+params:query {
+  wait: true
+}
+
+body:json {
+  {
+    "payload": { "revisado": true },
+    "points": [3]
+  }
+}
+
+assert {
+  res.status: eq 200
+}
+
+docs {
+  Acrescenta o campo `revisado` ao payload do ponto 3, sem mexer no vetor nem nos outros campos. Confira com `6. Buscar um ponto pelo id`.
+}

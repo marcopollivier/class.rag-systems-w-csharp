@@ -1,0 +1,96 @@
+meta {
+  name: 3. Inserir pontos
+  type: http
+  seq: 3
+}
+
+put {
+  url: {{qdrantUrl}}/collections/playground/points?wait=true
+  body: json
+  auth: none
+}
+
+params:query {
+  wait: true
+}
+
+body:json {
+  {
+    "points": [
+      { "id": 1, "vector": [0.9, 0.0, 0.0, 0.1], "payload": { "texto": "Todo colaborador tem 30 dias de férias por ano", "tema": "férias" } },
+      { "id": 2, "vector": [0.8, 0.0, 0.0, 0.0], "payload": { "texto": "As férias podem ser divididas em até três períodos", "tema": "férias" } },
+      { "id": 3, "vector": [0.7, 0.0, 0.0, 0.6], "payload": { "texto": "É possível vender até 10 dias de férias", "tema": "férias" } },
+      { "id": 4, "vector": [0.0, 0.9, 0.0, 0.4], "payload": { "texto": "O reembolso é pago em até 10 dias úteis", "tema": "reembolso" } },
+      { "id": 5, "vector": [0.0, 0.1, 0.8, 0.6], "payload": { "texto": "Quem trabalha de casa recebe R$ 150,00 por mês", "tema": "home office" } },
+      { "id": 6, "vector": [0.0, 0.0, 0.9, 0.1], "payload": { "texto": "A empresa fornece notebook para o trabalho remoto", "tema": "home office" } }
+    ]
+  }
+}
+
+assert {
+  res.status: eq 200
+}
+
+docs {
+  Grava 6 pontos. Cada ponto tem três partes:
+
+  - **id**: número inteiro ou UUID.
+  - **vector**: o vetor. Aqui, cada uma das 4 dimensões representa um assunto: `[férias, reembolso, home office, dinheiro]`. "Vender 10 dias de férias" fala de férias **e** de dinheiro, por isso `[0.7, 0, 0, 0.6]`.
+  - **payload**: um JSON livre com o que você quiser guardar junto: o texto, o tema, a data. Ele volta nas buscas e pode ser usado em filtros.
+
+  Um modelo de embedding faz exatamente isso, só que aprende sozinho centenas de "assuntos", que ninguém consegue nomear.
+
+  `wait=true` faz a resposta esperar o Qdrant gravar e indexar, para que uma consulta logo em seguida já encontre os pontos.
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
