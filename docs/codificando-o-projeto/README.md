@@ -1,0 +1,18 @@
+# Codificando o projeto
+
+O código da aplicação passo a passo, seguindo o fluxo RAG, com o porquê de cada decisão. Cada passo compila e roda sozinho: digite o código, rode e confira a saída antes de seguir para o próximo.
+
+Pré-requisitos: o [ambiente](../ambiente.md) configurado e a [solution criada](../construindo-o-projeto.md).
+
+```text
+ingestão → chunking → embeddings → armazenamento vetorial → busca → geração
+```
+
+| Passo | O que acontece |
+| --- | --- |
+| [0. Primeiro embedding](00-primeiro-embedding.md) | O `Program.cs` deixa de ser um "Hello, World!" e gera o vetor de uma frase fixa com o Ollama. |
+| [1. Ingestão](01-ingestao.md) | `DocumentLoader` lê os documentos de `Documents/`. |
+| [2. Chunking](02-chunking.md) | `TextChunker` quebra os documentos em pedaços, por tamanho e por seção. |
+| [3. Embeddings](03-embeddings.md) | `EmbeddingService` transforma os chunks e a pergunta em vetores. |
+
+Conceitos que merecem mais espaço do que um passo comporta ficam em [`docs/conceitos/`](../conceitos/).
