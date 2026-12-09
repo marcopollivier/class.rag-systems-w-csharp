@@ -14,5 +14,6 @@ ingestão → chunking → embeddings → armazenamento vetorial → busca → g
 | [1. Ingestão](01-ingestao.md) | `DocumentLoader` lê os documentos de `Documents/`. |
 | [2. Chunking](02-chunking.md) | `TextChunker` quebra os documentos em pedaços, por tamanho e por seção. |
 | [3. Embeddings](03-embeddings.md) | `EmbeddingService` transforma os chunks e a pergunta em vetores. |
+| [4. Armazenamento e busca](04-armazenamento-e-busca.md) | `VectorStoreService` grava os chunks no Qdrant e busca os mais parecidos com a pergunta. |
 
 Conceitos que merecem mais espaço do que um passo comporta ficam em [`docs/conceitos/`](../conceitos/).
