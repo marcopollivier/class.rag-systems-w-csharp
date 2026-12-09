@@ -1,8 +1,12 @@
 # Passo 1: Ingestão
 
+O primeiro passo do fluxo RAG: ler os documentos da base de conhecimento, em [`Documents/`](../../Documents). A ingestão só pega os arquivos e devolve o texto de cada um, junto com o nome do arquivo de onde ele veio. Ela ainda não quebra o texto em pedaços nem gera vetores.
+
 ## Models/SourceDocument.cs
 
 O loader precisa devolver duas informações: o nome do arquivo e o conteúdo. Vale criarmos um modelo só para isso.
+
+Um `record` em vez de uma tupla `(string, string)`: o nome do tipo deixa o fluxo claro (um `SourceDocument` vira vários `DocumentChunk` no passo 2), e o `Source` passa adiante até a resposta, permitindo dizer "isso está na `politica-ferias.md`".
 
 ```cs
 namespace RagSystems.App.Models;
@@ -48,6 +52,14 @@ public class DocumentLoader
 }
 ```
 
+O que vale entender:
+
+- Caminho relativo a partir da raiz. O `dotnet run` não muda de pasta: `"Documents"` é procurado a partir de onde o comando foi executado. Rodando de outro lugar, a mensagem de erro mostra o caminho completo em que procurou, em vez de um "arquivo não encontrado" genérico.
+- `.Order()`. Sem ordenar, a sequência dos arquivos pode variar entre sistemas operacionais. Com tudo determinístico, os resultados de uma execução batem com os da próxima, o que ajuda a comparar.
+- `Path.GetFileName`. O `Source` guarda só `politica-ferias.md`, e não `/Users/.../Documents/politica-ferias.md`: funciona igual em qualquer máquina e serve para citar a fonte na resposta.
+- `ReadAllTextAsync`. Mantém o código assíncrono até o fim. Lê o arquivo inteiro de uma vez, o que funciona bem para documentos pequenos como estes.
+- Sem chunking aqui. Cada classe cuida de uma etapa do RAG: dá para trocar a estratégia de chunking no passo 2 sem mexer na leitura.
+
 ## Program.cs: ingestão
 
 ```cs
@@ -78,6 +90,16 @@ Console.WriteLine($"Dimensão: {vector.Length}");
 ```bash
 dotnet run --project src/RagSystems.App
 ```
+
+A saída lista as três políticas, com o número de caracteres de cada uma, seguidas de `Dimensão: 768`.
+
+Para ver o erro tratado, rode a partir de outra pasta:
+
+```bash
+cd src && dotnet run --project RagSystems.App
+```
+
+A mensagem mostra o caminho completo em que o loader procurou, `.../src/Documents`.
 
 ---
 
