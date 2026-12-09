@@ -122,4 +122,4 @@ A quantidade de chunks continua a mesma do passo 2 (nenhum se perdeu no caminho)
 
 ---
 
-[← Passo 2: Chunking](02-chunking.md) · [Índice](README.md)
+[← Passo 2: Chunking](02-chunking.md) · [Índice](README.md) · [Passo 4: Armazenamento e busca →](04-armazenamento-e-busca.md)

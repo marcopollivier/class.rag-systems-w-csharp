@@ -1,4 +1,5 @@
-﻿using System.Text;
+﻿using System.Security.Cryptography;
+using System.Text;
 using RagSystems.App.Models;
 
 namespace RagSystems.App.Services;
@@ -23,7 +24,7 @@ public class TextChunker
         for (var start = 0; start < text.Length; start += chunkSize - overlap)
         {
             var length = Math.Min(chunkSize, text.Length - start);
-            chunks.Add(new DocumentChunk(Guid.NewGuid(), text.Substring(start, length), document.Source, chunks.Count));
+            chunks.Add(new DocumentChunk(CreateId(document.Source, chunks.Count), text.Substring(start, length), document.Source, chunks.Count));
 
             // Reached the end: another window would only repeat text already covered by the overlap
             if (start + length == text.Length)
@@ -75,6 +76,14 @@ public class TextChunker
             return;
         }
 
-        chunks.Add(new DocumentChunk(Guid.NewGuid(), $"{title}\n\n{content}", document.Source, chunks.Count));
+        chunks.Add(new DocumentChunk(CreateId(document.Source, chunks.Count), $"{title}\n\n{content}", document.Source, chunks.Count));
+    }
+
+    // Same source and index always give the same id, so indexing again overwrites the points instead of duplicating them.
+    // SHA-256 here is just a stable fingerprint, not security: the first 16 bytes become the Guid
+    private static Guid CreateId(string source, int index)
+    {
+        var hash = SHA256.HashData(Encoding.UTF8.GetBytes($"{source}#{index}"));
+        return new Guid(hash.AsSpan(0, 16));
     }
 }
